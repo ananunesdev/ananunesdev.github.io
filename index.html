@@ -149,6 +149,15 @@ footer p{color:#B7C1CE;max-width:520px;margin:0 0 32px}
 .cert b{font-weight:600;font-size:15px}
 .cert em{font-style:normal;color:var(--muted);font-size:14px}
 a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
+.feed{border-top:1px solid var(--line)}
+.commit{display:grid;grid-template-columns:170px 1fr auto;gap:20px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line);transition:padding .2s}
+.commit:hover{padding-left:8px}
+.commit .rt{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.commit b{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.commit time{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.feed-empty{color:var(--muted);font-size:15px;margin:20px 0 0}
+.feed-empty a{color:var(--blue)}
+@media(max-width:720px){.commit{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body>
@@ -158,7 +167,7 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
     <a href="#inicio" class="brand">ANA<b>.</b>NUNES</a>
     <nav>
       <a href="#sobre">Sobre</a><a href="#foco">Foco</a><a href="#stack">Tecnologias</a>
-      <a href="#projetos">Projetos</a><a href="#evolucao">Experiência</a><a href="#contato">Contato</a>
+      <a href="#projetos">Projetos</a><a href="#atualizacoes">Atualizações</a><a href="#evolucao">Experiência</a><a href="#contato">Contato</a>
     </nav>
   </div>
 </header>
@@ -255,9 +264,22 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
   </div>
 </section>
 
+<section id="atualizacoes">
+  <div class="wrap">
+    <p class="eyebrow">05 / Atualizações recentes</p>
+    <h2>Atividade nos repositórios</h2>
+    <p class="lead">Últimos commits do Security Research Hub e do projeto de web scraping, carregados direto do GitHub.</p>
+    <div class="feed" id="feed" aria-live="polite">
+      <p class="feed-empty">As atualizações mais recentes aparecem aqui automaticamente. Enquanto isso, acompanhe direto no GitHub:
+        <a href="https://github.com/ananunesdev/security-research-hub" target="_blank" rel="noopener">Security Research Hub ↗</a> ·
+        <a href="https://github.com/ananunesdev/web-scrapping" target="_blank" rel="noopener">Web scraping ↗</a></p>
+    </div>
+  </div>
+</section>
+
 <section id="evolucao">
   <div class="wrap">
-    <p class="eyebrow">05 / Experiência e formação</p>
+    <p class="eyebrow">06 / Experiência e formação</p>
     <h2>Trajetória em construção</h2>
     <p class="lead">Do atendimento e da gestão de ativos à engenharia de SIEM, um passo de cada vez.</p>
     <div class="tl">
@@ -280,7 +302,7 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
 
 <section id="certificacoes" class="alt">
   <div class="wrap">
-    <p class="eyebrow">06 / Certificações</p>
+    <p class="eyebrow">07 / Certificações</p>
     <h2>Formação complementar</h2>
     <p class="lead">Cursos e certificados que sustentam o aprendizado contínuo.</p>
     <div class="certs">
@@ -296,7 +318,7 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
 
 <section class="alt">
   <div class="wrap">
-    <p class="eyebrow">07 / Presença digital</p>
+    <p class="eyebrow">08 / Presença digital</p>
     <h2>Onde me encontrar</h2>
     <p class="lead">Cada canal com um propósito.</p>
     <div class="presence">
@@ -311,7 +333,7 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
 
 <footer id="contato">
   <div class="wrap">
-    <p class="eyebrow">08 / Contato</p>
+    <p class="eyebrow">09 / Contato</p>
     <h2>Vamos conversar sobre segurança?</h2>
     <p>Aberta a conexões, trocas técnicas e oportunidades em SOC, engenharia de SIEM e infraestrutura segura.<br><a href="mailto:ananunes.dev@gmail.com" class="mono" style="color:var(--silver);border-bottom:1px solid var(--blue)">ananunes.dev@gmail.com</a></p>
     <div class="btns">
@@ -322,5 +344,38 @@ a.cert{transition:border-color .2s}a.cert:hover{border-color:var(--blue)}
     <div class="legal"><span>ANA LUÍSA NUNES · INFORMATION SECURITY</span><span>PESQUISA · PRÁTICA · APRENDIZADO CONTÍNUO</span></div>
   </div>
 </footer>
+<script>
+(function(){
+  var USER='ananunesdev', KEY='gh-feed-v1', TTL=10*60*1000;
+  var repos=[{n:'security-research-hub',l:'Security Research Hub'},{n:'web-scrapping',l:'Web scraping'}];
+  var feed=document.getElementById('feed');
+  var fmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+  function render(items){
+    if(!items||!items.length)return;
+    feed.textContent='';
+    items.forEach(function(it){
+      var a=document.createElement('a');a.className='commit';a.href=it.url;a.target='_blank';a.rel='noopener';
+      var r=document.createElement('span');r.className='rt';r.textContent=it.repo;
+      var m=document.createElement('b');m.textContent=it.msg;
+      var t=document.createElement('time');t.dateTime=it.date;t.textContent=fmt.format(new Date(it.date));
+      a.append(r,m,t);feed.appendChild(a);
+    });
+  }
+  var cached=null;
+  try{var raw=sessionStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(Date.now()-o.t<TTL)cached=o.items;}}catch(e){}
+  if(cached){render(cached);return;}
+  Promise.allSettled(repos.map(function(r){
+    return fetch('https://api.github.com/repos/'+USER+'/'+r.n+'/commits?per_page=4',{headers:{Accept:'application/vnd.github+json'}})
+      .then(function(x){if(!x.ok)throw new Error(x.status);return x.json();})
+      .then(function(list){return list.map(function(c){return{repo:r.l,msg:String(c.commit.message).split('\n')[0],date:c.commit.author.date,url:c.html_url};});});
+  })).then(function(res){
+    var items=[];res.forEach(function(x){if(x.status==='fulfilled')items=items.concat(x.value);});
+    items.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+    items=items.slice(0,6);
+    if(items.length){try{sessionStorage.setItem(KEY,JSON.stringify({t:Date.now(),items:items}));}catch(e){}}
+    render(items);
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
